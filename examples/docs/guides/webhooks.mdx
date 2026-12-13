@@ -1,0 +1,22 @@
+import { Tabs, Tab } from '@site/components'
+
+# Webhooks
+
+Parcel can call your server when the status of a package changes.
+
+## Verify the signature
+
+<Tabs>
+<Tab title="Python">
+
+Compare the `X-Parcel-Signature` header with `parcel.sign(body, secret)` before you trust the body.
+
+</Tab>
+</Tabs>
+
+## Event types
+
+| Event | Sent when |
+| --- | --- |
+| `package.moved` | the package reaches a new place |
+| `package.delivered` | the package arrives |
