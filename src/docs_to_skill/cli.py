@@ -1,4 +1,4 @@
-"""Command line: build, check, validate, install. Exit codes: 0 fine, 1 findings, 2 wrong use or unreadable input."""
+"""Command line: build, check, validate, eval, install. Exit codes: 0 fine, 1 findings, 2 wrong use or unreadable input."""
 
 import argparse
 import json
@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from docs_to_skill import UserError, __version__, estimate_tokens
+from docs_to_skill.evaluate import evaluate
 from docs_to_skill.output import load_manifest, read_text, write_skill, written_files
 from docs_to_skill.render import MANIFEST, Options, render
 from docs_to_skill.sources import read_sources
@@ -53,6 +54,19 @@ def _parser() -> argparse.ArgumentParser:
     validate = commands.add_parser("validate", help="check format, links and budgets of a skill folder")
     validate.add_argument("skill", type=Path)
     validate.set_defaults(run=_validate)
+
+    evaluation = commands.add_parser("eval", help="measure how often the index finds the right section")
+    evaluation.add_argument("skill", type=Path)
+    evaluation.add_argument(
+        "--questions", type=Path, required=True, help="TOML file with [[q]] ask and expect"
+    )
+    evaluation.add_argument(
+        "--top", type=int, default=3, metavar="K", help="a hit is a place in the first K (default 3)"
+    )
+    evaluation.add_argument(
+        "--min-rate", type=float, default=0.0, metavar="R", help="exit 1 below this rate, 0 to 1"
+    )
+    evaluation.set_defaults(run=_eval)
 
     install = commands.add_parser("install", help="copy a built skill into an agent's skills folder")
     install.add_argument("skill", type=Path)
@@ -154,6 +168,21 @@ def _validate(args: argparse.Namespace) -> int:
         else f"valid: {args.skill.as_posix()}"
     )
     return 1 if problems else 0
+
+
+def _eval(args: argparse.Namespace) -> int:
+    if args.top < 1 or not 0 <= args.min_rate <= 1:
+        raise UserError("--top must be 1 or more, and --min-rate between 0 and 1")
+    answers = evaluate(args.skill, args.questions)
+    hits = 0
+    for answer in answers:
+        hit = 0 < answer.place <= args.top
+        hits += hit
+        place = f"place {answer.place}" if answer.place else "not found"
+        print(f"{'hit ' if hit else 'MISS'}  {place:<10} {answer.ask} -> {answer.expect}")
+    rate = hits / len(answers)
+    print(f"hit rate in the first {args.top}: {hits}/{len(answers)} ({rate:.0%})")
+    return 1 if rate < args.min_rate else 0
 
 
 def _install(args: argparse.Namespace) -> int:
