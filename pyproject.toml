@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "docs-to-skill"
+version = "0.1.0"
+description = "docs-to-skill is a Python CLI that compiles a documentation folder into a validated, token-budgeted agent skill."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "NHTanvir" }]
+keywords = ["agent-skills", "claude-code", "ai-agents", "documentation", "context-engineering", "skill-md", "docs-as-code", "markdown", "mdx", "knowledge-base", "codex", "cli", "python"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0", "ruff==0.17.7"]
+
+[project.scripts]
+docs-to-skill = "docs_to_skill.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/NHTanvir/docs-to-skill"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/docs_to_skill"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "UP"]
+ignore = ["E501"]
