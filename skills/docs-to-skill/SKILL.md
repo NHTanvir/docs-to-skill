@@ -27,9 +27,10 @@ The CLI copies and cuts the docs. It does not summarize, so you spend no tokens 
 - `docs-to-skill check ./docs --skill .claude/skills/mylib-docs` exits with 1 when the docs changed. Run the same build command again.
 - Commit the docs and the skill together.
 
-## Validate and install
+## Validate, measure and install
 
 - `docs-to-skill validate .claude/skills/mylib-docs` checks format, links and token budgets. It works for skills written by hand too.
+- `docs-to-skill eval .claude/skills/mylib-docs --questions questions.toml` shows how often titles and keywords lead to the right section. Each `[[q]]` entry has `ask` and `expect`, for example `expect = "guides/errors.md#retries"`. Take the questions from real users or from the user you work for, and do not reword them to raise the rate.
 - `docs-to-skill install .claude/skills/mylib-docs --to ~/.claude/skills` shows where a copy would go. Add `--apply` only after the user agreed to the target.
 
 ## Rules

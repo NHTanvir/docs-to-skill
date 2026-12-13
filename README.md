@@ -51,6 +51,23 @@ Two more commands:
 - `docs-to-skill validate FOLDER` checks any skill folder, also one written by hand: name, description, links, symlinks and budgets.
 - `docs-to-skill install FOLDER --to ~/.claude/skills` copies a built skill to another skills folder. It only shows the target until you add `--apply`.
 
+### Measure the index
+
+Write questions with the place where the answer is, and see how often the titles and keywords lead there:
+
+```console
+$ docs-to-skill eval .claude/skills/parcel-docs --questions examples/questions.toml
+hit   place 1    How do I retry a failed request? -> guides/errors.md#retry-a-failed-request
+hit   place 1    Which header holds the webhook signature? -> guides/webhooks.mdx
+MISS  not found  How long until a call times out? -> guides/errors.md#timeouts
+hit   place 1    How do I install the library? -> index.md#install
+hit rate in the first 3: 3/4 (75%)
+```
+
+The third question fails because the index knows `timeouts`, not "times out". That is a hint to change a heading or the text. `expect` is a document, a document with a heading id (`guides/errors.md#timeouts`), or a file in `sections/`.
+
+`--top K` sets how many places count as a hit (default 3). With `--min-rate 0.8` the command exits with 1 below 80%. The rate describes a word match on titles and keywords only. It does not say how well an agent answers.
+
 ### Build options
 
 `check` reads these from the manifest, so you don't repeat them.
@@ -72,7 +89,7 @@ Two more commands:
 | Code | Meaning |
 | --- | --- |
 | 0 | fine |
-| 1 | findings: stale skill or validation problems |
+| 1 | findings: stale skill, validation problems, or a rate below `--min-rate` |
 | 2 | wrong use, unreadable input, or files that would be overwritten |
 
 ### Which files it touches

@@ -54,7 +54,16 @@ def render(sources: list[Source], options: Options) -> dict[str, str]:
         "options": asdict(options),
         "token_estimate": "characters / 4, rounded up",
         "sources": {source.path: source.sha256 for source in sources},
-        "sections": [{"path": s.path, "source": s.source, "title": s.title} for s in sections],
+        "sections": [
+            {
+                "path": s.path,
+                "source": s.source,
+                "title": s.title,
+                "anchors": list(s.anchors),
+                "keywords": words[s.path],
+            }
+            for s in sections
+        ],
         "files": {
             path: {"sha256": digest(text), "bytes": len(text.encode()), "tokens": estimate_tokens(text)}
             for path, text in files.items()
