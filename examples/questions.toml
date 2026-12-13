@@ -1,0 +1,16 @@
+# `expect` is a document, or a document and a heading id, or a file in sections/.
+[[q]]
+ask = "How do I retry a failed request?"
+expect = "guides/errors.md#retry-a-failed-request"
+
+[[q]]
+ask = "Which header holds the webhook signature?"
+expect = "guides/webhooks.mdx"
+
+[[q]]
+ask = "How long until a call times out?"
+expect = "guides/errors.md#timeouts"
+
+[[q]]
+ask = "How do I install the library?"
+expect = "index.md#install"
